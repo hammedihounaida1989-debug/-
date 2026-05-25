@@ -458,7 +458,10 @@
     async function uploadFile(file, subjectName) {
       if (!file) return;
 
-      const fileName = `${Date.now()}-${file.name}`;
+      const cleanName = file.name
+  .replace(/[^a-zA-Z0-9.]/g, "_");
+
+const fileName = `${Date.now()}-${cleanName}`;
 
       const { data, error } = await supabaseClient.storage
         .from('school-files')
