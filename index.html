@@ -587,3 +587,65 @@ const fileName = `${Date.now()}-${cleanName}`;
   </script>
 </body>
 </html>
+async function loadFiles() {
+
+  const { data, error } = await supabaseClient
+    .from('files')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  document.querySelectorAll('.files-list').forEach(el => {
+    el.innerHTML = '';
+  });
+
+  data.forEach(file => {
+
+    const subjectCards = document.querySelectorAll('.card-hover');
+
+    subjectCards.forEach(card => {
+
+      const title = card.querySelector('h3').innerText;
+
+      if(title === file.subject) {
+
+        let container = card.querySelector('.files-list');
+
+        if(!container) {
+          container = document.createElement('div');
+          container.className = 'files-list mt-4 space-y-2';
+          card.appendChild(container);
+        }
+
+        const item = document.createElement('div');
+
+        item.className =
+          'bg-slate-100 rounded-xl p-2 flex justify-between items-center';
+
+        item.innerHTML = `
+          <span class="text-sm font-bold text-slate-700">
+            ${file.name}
+          </span>
+
+          <button class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm">
+            تحميل
+          </button>
+        `;
+
+        item.querySelector('button')
+          .addEventListener('click', () => {
+            downloadFile(file.path);
+          });
+
+        container.appendChild(item);
+      }
+
+    });
+
+  });
+
+}
